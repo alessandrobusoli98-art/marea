@@ -1,0 +1,5 @@
+// Firma locale ad hoc: basta per compilare e usare Marea sul proprio Mac.
+// Per usare un certificato, crea Firma.local.xcconfig (escluso da Git) con DEVELOPMENT_TEAM e CODE_SIGN_IDENTITY.
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = -
+#include? "Firma.local.xcconfig"

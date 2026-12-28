@@ -1,0 +1,48 @@
+name: Marea
+options:
+  bundleIdPrefix: com.raiseyouraudience
+  developmentLanguage: it
+  deploymentTarget:
+    macOS: "26.0"
+configFiles:
+  Debug: Firma.xcconfig
+  Release: Firma.xcconfig
+settings:
+  base:
+    ENABLE_HARDENED_RUNTIME: YES
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Marea:
+    type: application
+    platform: macOS
+    sources: [App]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Marea
+        CFBundleDevelopmentRegion: it
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.utilities
+        NSHumanReadableCopyright: "Raise Your Audience"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.raiseyouraudience.marea
+  MareaTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests
+      - App/Letture.swift
+      - App/Liquido.swift
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.raiseyouraudience.marea.tests
+schemes:
+  Marea:
+    build:
+      targets: {Marea: all}
+    test:
+      targets: [MareaTests]

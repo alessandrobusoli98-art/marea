@@ -7,11 +7,12 @@ cask "marea" do
   desc "Edge panel showing AI usage limits and credits"
   homepage "https://github.com/alessandrobusoli98-art/marea"
 
-  depends_on macos: ">= :tahoe"
   depends_on arch: :arm64
+  depends_on macos: :tahoe
 
   app "Marea.app"
 
   uninstall quit: "com.raiseyouraudience.marea"
+
   zap trash: "~/Library/Preferences/com.raiseyouraudience.marea.plist"
 end

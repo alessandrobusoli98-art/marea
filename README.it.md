@@ -14,6 +14,7 @@ Servono macOS 26 e Apple Silicon. Scarica il DMG dall'[ultima versione](https://
 
 ```bash
 brew tap alessandrobusoli98-art/marea https://github.com/alessandrobusoli98-art/marea
+brew trust --cask alessandrobusoli98-art/marea/marea
 brew install --cask marea
 ```
 

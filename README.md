@@ -19,6 +19,7 @@ Requires macOS 26 and Apple Silicon.
 
   ```bash
   brew tap alessandrobusoli98-art/marea https://github.com/alessandrobusoli98-art/marea
+  brew trust --cask alessandrobusoli98-art/marea/marea
   brew install --cask marea
   ```
 

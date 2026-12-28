@@ -89,24 +89,30 @@ private struct Emersione: ViewModifier {
 private struct Opzioni: View {
     let archivio: Archivio
     var body: some View {
-        Button("Aggiorna") { archivio.aggiorna() }
-        Toggle("Apri all'accesso", isOn: Binding(
+        Button(T("Aggiorna", "Refresh")) { archivio.aggiorna() }
+        Toggle(T("Apri all'accesso", "Open at login"), isOn: Binding(
             get: { SMAppService.mainApp.status == .enabled },
             set: { si in
                 do { if si { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } }
                 catch { NSSound.beep() }
             }))
-        let collegati = [Servizio.higgsfield, .fal, .fish].filter { archivio.voce($0).lettura != nil }
+        Menu(T("Servizi", "Services")) {
+            ForEach(Servizio.allCases.filter { $0 != .creditoClaude }) { s in
+                Toggle(s.nome, isOn: Binding(get: { !archivio.nascosti.contains(s) }, set: { archivio.mostra(s, $0) }))
+                    .disabled(archivio.servizi == [s])   // almeno una riga: il menu si apre da lì
+            }
+        }
+        let collegati = [Servizio.higgsfield, .fal, .elevenlabs, .fish].filter { archivio.voce($0).lettura != nil }
         if !collegati.isEmpty {
-            Menu("Scollega") { ForEach(collegati) { s in Button(s.nome) { archivio.scollega(s) } } }
+            Menu(T("Scollega", "Disconnect")) { ForEach(collegati) { s in Button(s.nome) { archivio.scollega(s) } } }
         }
         Divider()
-        Button("Esci da Marea") { NSApp.terminate(nil) }
+        Button(T("Esci da Marea", "Quit Marea")) { NSApp.terminate(nil) }
     }
 }
 
 /// Un logo, un dato. Il dettaglio completo sta nel tooltip e in VoiceOver.
-private struct Riga: View {
+struct Riga: View {
     let servizio: Servizio
     let voce: Archivio.Voce
     let archivio: Archivio
@@ -140,13 +146,13 @@ private struct Riga: View {
             ProgressView().controlSize(.mini)
         } else if voce.errore == .daCollegare || voce.errore == .permesso || collegabile {
             if servizio == .higgsfield {
-                Button("Collega") { archivio.accediHiggsfield() }.buttonStyle(Pastiglia()).fixedSize()
+                Button(T("Collega", "Connect")) { archivio.accediHiggsfield() }.buttonStyle(Pastiglia()).fixedSize()
             } else if collegabile {
-                Menu("Collega") {
-                    Button("1. Crea una chiave \(servizio.nome) con permesso Billing") {
-                        NSWorkspace.shared.open(URL(string: servizio == .fal ? "https://fal.ai/dashboard/keys" : "https://fish.audio/app/api-keys/")!)
+                Menu(T("Collega", "Connect")) {
+                    Button(T("1. Crea una chiave \(servizio.nome) con permesso", "1. Create a \(servizio.nome) key with permission:") + (servizio == .elevenlabs ? " User" : " Billing")) {
+                        NSWorkspace.shared.open(paginaChiavi)
                     }
-                    Button("2. Incolla la chiave copiata") {
+                    Button(T("2. Incolla la chiave copiata", "2. Paste the copied key")) {
                         archivio.collega(servizio, chiave: NSPasteboard.general.string(forType: .string) ?? "")
                     }
                 }
@@ -155,8 +161,16 @@ private struct Riga: View {
         } else { assente }
     }
 
-    private var collegabile: Bool { [.higgsfield, .fal, .fish].contains(servizio) }
-    private var assente: some View { Text("n.d.").font(.system(size: 13)).foregroundStyle(.white.opacity(0.65)) }
+    private var paginaChiavi: URL {
+        let indirizzo = switch servizio {
+        case .fal: "https://fal.ai/dashboard/keys"
+        case .elevenlabs: "https://elevenlabs.io/app/settings/api-keys"
+        default: "https://fish.audio/app/api-keys/"
+        }
+        return URL(string: indirizzo)!
+    }
+    private var collegabile: Bool { [.higgsfield, .fal, .elevenlabs, .fish].contains(servizio) }
+    private var assente: some View { Text(T("n.d.", "n/a")).font(.system(size: 13)).foregroundStyle(.white.opacity(0.65)) }
 }
 
 /// Dettaglio della riga sotto il cursore. I tooltip di sistema non compaiono in un pannello senza focus.

@@ -10,17 +10,19 @@ Striscia nera a scomparsa sul bordo sinistro con i consumi dei servizi AI.
 - 2026-12-28 · credito API Claude visibile solo quando è in uso (il saldo residuo non è letto)
 - 2026-12-28 · riga RAM in GB, aggiornata ogni secondo solo a pannello aperto; il colore segue la pressione di memoria del sistema, non la percentuale
 - 2026-12-28 · ali allungate a 84 pt provate e scartate dall'utente: restano i raccordi da 26 pt
+- 2026-12-28 · 1.1: inglese o italiano secondo la lingua del Mac (`T(it, en)` in `App/Lingua.swift`), servizi nascondibili, ElevenLabs collegabile dal pannello
 
 ## Fonti
 - Claude: `claude -p "/usage"` senza impostazioni personali, a costo zero, circa 6 s (il file della statusline usato prima restava fermo lavorando da VS Code)
 - ChatGPT/Codex: `codex app-server`, account/rateLimits/read
 - Higgsfield: MCP ufficiale, OAuth PKCE proprio, gettoni nel Portachiavi
 - Fal.ai / Fish Audio: chiavi dedicate con permesso Billing / billing:read, nel Portachiavi
-- ElevenLabs: ~/.jarvis/elevenlabs_key in sola lettura
+- ElevenLabs: chiave nel Portachiavi, altrimenti ~/.jarvis/elevenlabs_key in sola lettura
 - RAM: host_statistics64 (app + riservata + compressa, come Monitoraggio Attività), pressione e swap da sysctl
 
 ## Comandi
 `Scripts/build.sh --installa` · argomenti di prova: `--dimostra` (resta aperto), `--lento`
+`Scripts/anteprima.sh`: GIF, video e immagine social con dati finti · `PROFILO_NOTARILE=nome Scripts/dmg.sh`: DMG autenticato; poi aggiornare versione e sha256 in `Casks/marea.rb`
 
 ## Verifiche 2026-12-28
 - Test automatici: letture, gesto, forma, molle

@@ -11,8 +11,8 @@ settings:
   base:
     ENABLE_HARDENED_RUNTIME: YES
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: "2"
 targets:
   Marea:
     type: application
@@ -22,7 +22,10 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Marea
-        CFBundleDevelopmentRegion: it
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, it]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.utilities
         NSHumanReadableCopyright: "Raise Your Audience"
@@ -34,6 +37,7 @@ targets:
     platform: macOS
     sources:
       - Tests
+      - App/Lingua.swift
       - App/Letture.swift
       - App/Liquido.swift
     settings:

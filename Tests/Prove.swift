@@ -2,6 +2,7 @@ import XCTest
 
 final class Prove: XCTestCase {
     let ora = Date(timeIntervalSince1970: 1_798_454_300)
+    override func setUp() { Lingua.italiana = true }
     func d(_ s: String) -> Data { Data(s.utf8) }
 
     func testClaude() throws {
@@ -43,6 +44,12 @@ final class Prove: XCTestCase {
         let e = try Interpreta.eleven(d(#"{"character_count":2012,"character_limit":40000,"next_character_count_reset_unix":1799577165}"#))
         XCTAssertEqual(e.valore, "37.988"); XCTAssertEqual(e.sintesi, "5%"); XCTAssertEqual(e.finestre[0].usato, 5.03, accuracy: 0.01)
         XCTAssertThrowsError(try Interpreta.fal(d("{}")))
+    }
+    func testInglese() throws {
+        Lingua.italiana = false
+        let l = try Interpreta.claude("Current session: 7% used", ora: ora)
+        XCTAssertEqual(l.finestre.map(\.nome), ["5 hours"])
+        XCTAssertEqual(ErroreLettura.daCollegare.localizedDescription, "Not connected")
     }
     func testRam() {
         let g = 1_073_741_824.0

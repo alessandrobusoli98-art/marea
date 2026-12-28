@@ -153,7 +153,7 @@ final class Regista: NSObject, NSApplicationDelegate {
     }
 }
 
-/// Collegamento da Terminale: `Marea --collega fal|fish` (chiave dagli appunti) o `--collega higgsfield`.
+/// Collegamento da Terminale: `Marea --collega fal|fish|elevenlabs` (chiave dagli appunti) o `--collega higgsfield`.
 /// Stampa solo l'esito, mai la chiave.
 let argomenti = CommandLine.arguments
 if let i = argomenti.firstIndex(of: "--collega"), i + 1 < argomenti.count, let s = Servizio(rawValue: argomenti[i + 1]) {
@@ -167,12 +167,20 @@ if let i = argomenti.firstIndex(of: "--collega"), i + 1 < argomenti.count, let s
                 l = try await Fonti.collega(s, chiave: NSPasteboard.general.string(forType: .string) ?? "")
                 NSPasteboard.general.clearContents()
             }
-            print("collegato:", l.valore ?? "", l.unita ?? "", l.nota ?? "")
+            print(T("collegato:", "connected:"), l.valore ?? "", l.unita ?? "", l.nota ?? "")
             exit(0)
-        } catch { print("non collegato:", error.localizedDescription); exit(1) }
+        } catch { print(T("non collegato:", "not connected:"), error.localizedDescription); exit(1) }
     }
     RunLoop.main.run()
 }
+
+#if DEBUG
+if let i = argomenti.firstIndex(of: "--anteprima"), i + 1 < argomenti.count {
+    let cartella = URL(fileURLWithPath: argomenti[i + 1])
+    MainActor.assumeIsolated { do { try Anteprima.genera(in: cartella) } catch { print(error) } }
+    exit(0)
+}
+#endif
 
 let app = NSApplication.shared
 let regista = MainActor.assumeIsolated { Regista() }

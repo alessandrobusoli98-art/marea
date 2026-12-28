@@ -58,7 +58,7 @@ actor Higgsfield {
         r.httpBody = try JSONSerialization.data(withJSONObject: corpo)
         let (d, h) = try await Fonti.rete(r)
         if h.statusCode == 401 { throw ErroreLettura.daCollegare }
-        guard (200..<300).contains(h.statusCode) else { throw ErroreLettura.messaggio("Higgsfield risponde \(h.statusCode)") }
+        guard (200..<300).contains(h.statusCode) else { throw ErroreLettura.messaggio(T("Higgsfield risponde", "Higgsfield returned") + " \(h.statusCode)") }
         if let s = h.value(forHTTPHeaderField: "Mcp-Session-Id") { sessione = s }
         guard let id else { return [:] }
         return try Interpreta.mcp(d, id: id)
@@ -84,12 +84,12 @@ actor Higgsfield {
         let (d, h) = try await Fonti.rete(r)
         // 4xx: accesso revocato o scaduto. 5xx: problema loro, l'accesso resta valido.
         if (400..<500).contains(h.statusCode), h.statusCode != 429 { throw ErroreLettura.daCollegare }
-        guard h.statusCode == 200 else { throw ErroreLettura.messaggio("Higgsfield risponde \(h.statusCode)") }
+        guard h.statusCode == 200 else { throw ErroreLettura.messaggio(T("Higgsfield risponde", "Higgsfield returned") + " \(h.statusCode)") }
         let j = try Interpreta.json(d)
-        guard let a = j["access_token"] as? String else { throw ErroreLettura.messaggio("Accesso non riuscito") }
+        guard let a = j["access_token"] as? String else { throw ErroreLettura.messaggio(T("Accesso non riuscito", "Sign-in failed")) }
         let g = Gettoni(cliente: cliente, accesso: a, rinnovo: j["refresh_token"] as? String ?? vecchio,
                         scade: .now.addingTimeInterval(Interpreta.numero(j["expires_in"]) ?? 3600))
-        guard Portachiavi.scrivi(Self.conto, try JSONEncoder().encode(g)) else { throw ErroreLettura.messaggio("Portachiavi non disponibile") }
+        guard Portachiavi.scrivi(Self.conto, try JSONEncoder().encode(g)) else { throw ErroreLettura.messaggio(T("Portachiavi non disponibile", "Keychain unavailable")) }
         return g
     }
 
@@ -114,7 +114,7 @@ actor Higgsfield {
             "response_types": ["code"], "token_endpoint_auth_method": "none", "scope": "openid email offline_access"])
         let (d, h) = try await Fonti.rete(r)
         guard (200..<300).contains(h.statusCode), let cliente = try Interpreta.json(d)["client_id"] as? String else {
-            throw ErroreLettura.messaggio("Higgsfield non accetta l'accesso ora")
+            throw ErroreLettura.messaggio(T("Higgsfield non accetta l'accesso ora", "Higgsfield is not accepting sign-ins right now"))
         }
         let verifica = Self.casuale(), stato = Self.casuale()
         let sfida = Self.b64(Data(SHA256.hash(data: Data(verifica.utf8))))
@@ -172,7 +172,7 @@ private final class Ritorno: @unchecked Sendable {
             coda.async { [self] in
                 stato = s; attesaCodice = c
                 coda.asyncAfter(deadline: .now() + 300) { [weak self] in
-                    self?.finisci(.failure(ErroreLettura.messaggio("Accesso non completato")))
+                    self?.finisci(.failure(ErroreLettura.messaggio(T("Accesso non completato", "Sign-in not completed"))))
                 }
             }
         }
@@ -192,11 +192,11 @@ private final class Ritorno: @unchecked Sendable {
             // Uno stato diverso non appartiene a questo accesso: si ignora e si continua ad aspettare.
             guard !stato.isEmpty, q["state"] == stato else { n.cancel(); return }
             let ok = q["code"] != nil
-            let testo = ok ? "Higgsfield è collegato. Puoi chiudere questa scheda." : "Accesso annullato. Puoi chiudere questa scheda."
+            let testo = ok ? T("Higgsfield è collegato. Puoi chiudere questa scheda.", "Higgsfield is connected. You can close this tab.") : T("Accesso annullato. Puoi chiudere questa scheda.", "Sign-in cancelled. You can close this tab.")
             let html = "<!doctype html><meta charset=utf-8><title>Marea</title><body style='font:17px -apple-system;display:grid;place-items:center;height:90vh'>\(testo)"
             let risposta = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: \(html.utf8.count)\r\nConnection: close\r\n\r\n\(html)"
             n.send(content: Data(risposta.utf8), completion: .contentProcessed { _ in n.cancel() })
-            finisci(q["code"].map { .success($0) } ?? .failure(ErroreLettura.messaggio("Accesso annullato")))
+            finisci(q["code"].map { .success($0) } ?? .failure(ErroreLettura.messaggio(T("Accesso annullato", "Sign-in cancelled"))))
         }
     }
 }

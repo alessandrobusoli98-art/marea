@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: which xcodegen || brew install xcodegen
+      - run: Scripts/build.sh
+      - run: xcodebuild -project Marea.xcodeproj -scheme Marea -destination "platform=macOS,arch=arm64" -derivedDataPath build test

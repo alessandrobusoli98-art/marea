@@ -76,6 +76,10 @@ Marea has no server and no telemetry. API keys and the Higgsfield tokens are sto
 - `App/Letture.swift`: response parsing
 - `Tests/`: unit tests
 
+## Contributing
+
+The quickest way in is adding a service: [CONTRIBUTING.md](CONTRIBUTING.md) lists the places to touch. You can also [ask for one](https://github.com/alessandrobusoli98-art/marea/issues/new?template=service.yml).
+
 ## License
 
 [MIT](LICENSE). Product names and logos belong to their owners. Marea is an independent project, not affiliated with those services.

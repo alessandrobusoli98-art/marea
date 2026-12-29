@@ -1,4 +1,4 @@
-# Marea
+# Marea: limiti di Claude e Codex sul tuo Mac
 
 [English](README.md) · Italiano
 

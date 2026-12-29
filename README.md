@@ -1,4 +1,4 @@
-# Marea
+# Marea: Claude and Codex usage limits on your Mac
 
 English · [Italiano](README.it.md)
 
@@ -6,7 +6,7 @@ English · [Italiano](README.it.md)
 
 ![The panel flows out of the screen edge and shows usage for each service](docs/marea.gif)
 
-A liquid black strip for macOS with the usage limits and remaining credits of your AI services. It stays hidden until you call it. Native Swift and SwiftUI, no third-party dependencies.
+Marea is a free AI usage monitor for macOS. It shows your Claude Code and ChatGPT/Codex usage limits, and the credits left on ElevenLabs, Fal.ai, Higgsfield and Fish Audio, in a liquid black strip that stays hidden until you call it. Native Swift and SwiftUI, no third-party dependencies.
 
 *Animation rendered from the app's own interface, with sample data.*
 
